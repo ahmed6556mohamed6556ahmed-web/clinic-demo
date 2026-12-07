@@ -376,6 +376,18 @@
   .faq .ans{font-size:13.5px;color:var(--muted);padding:0 0 16px;line-height:1.85}
   .faq .ans b{color:var(--ink-2);font-weight:800}
 
+  /* ---------- فريق الأطباء ---------- */
+  .team-grid{display:grid;gap:12px}
+  @media (min-width:620px){.team-grid{grid-template-columns:1fr 1fr;gap:14px}}
+  @media (min-width:900px){.team-grid{grid-template-columns:repeat(3,1fr);gap:16px}}
+  .team-card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:11px}
+  .team-card .t-top{display:flex;align-items:center;gap:11px}
+  .team-card .av{width:52px;height:52px;flex:none;border-radius:16px;background:linear-gradient(145deg,var(--brand),var(--brand-dark));color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}
+  .team-card h3{font-size:15px;font-weight:900;margin:0;line-height:1.4}
+  .team-card .spec{font-size:12px;font-weight:800;color:var(--brand);margin:3px 0 0;line-height:1.5}
+  .team-card .bio{font-size:12.5px;color:var(--muted);line-height:1.8;margin:0}
+  .team-card .btn{margin-top:auto;width:100%;padding:12px 12px;font-size:14px;border-radius:13px;box-shadow:none}
+
   /* ---------- فورم الحجز ---------- */
   .book{background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px 18px;box-shadow:var(--shadow)}
   .book .row{display:grid;gap:10px;margin-top:11px}
@@ -766,6 +778,19 @@
   </div>
 </section>
 
+<!-- ===================== الأطباء ===================== -->
+<section class="sec" id="doctors" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">فريقنا</span>
+      <h2>اختار الدكتور اللي يناسبك</h2>
+      <p>دوس "احجز مع" والتخصص والطبيب هيتعمروا في الفورم لوحدهم، وانت تكمل باقي البيانات.</p>
+    </div>
+    <!-- الكروت بتتعمر من الكود من DEMO_DOCTORS (بيانات تجريبية) -->
+    <div class="team-grid" id="teamGrid"></div>
+  </div>
+</section>
+
 <!-- ===================== فورم الحجز ===================== -->
 <section class="sec" id="book" style="padding-top:0">
   <div class="wrap">
@@ -925,10 +950,27 @@
   /* ✏️ التخصصات والأطباء — بيانات تجريبية وهمية للديمو (مش أطباء حقيقيين) */
   var SPECIALTIES = ['تقويم أسنان', 'أسنان أطفال', 'جراحة فم وأسنان', 'علاج جذور', 'تجميل أسنان'];
   var DEMO_DOCTORS = [
-    { name:'د. سارة عبد المنعم', title:'أخصائي تقويم',        specialties:['تقويم أسنان', 'تجميل أسنان'] },
-    { name:'د. كريم الشاذلي',    title:'أخصائي علاج جذور',    specialties:['علاج جذور', 'جراحة فم وأسنان'] },
-    { name:'د. نهى عبد الحكيم',  title:'أخصائي أسنان أطفال',  specialties:['أسنان أطفال', 'تجميل أسنان'] }
+    { name:'د. سارة عبد المنعم', title:'أخصائي تقويم', specialties:['تقويم أسنان', 'تجميل أسنان'],
+      bio:'خبرة 12 سنة في التقويم المعدني والشفاف للكبار والصغيرين، وبتفضل تمشي مع المريض خطوة بخطوة لحد ما يشوف النتيجة.' },
+    { name:'د. كريم الشاذلي', title:'أخصائي علاج جذور', specialties:['علاج جذور', 'جراحة فم وأسنان'],
+      bio:'بيمتابع علاج العصب بأجهزة قياس دقيقة، وخلع الضروس المدفونة وجراحات الفم الصغيرة.' },
+    { name:'د. نهى عبد الحكيم', title:'أخصائي أسنان أطفال', specialties:['أسنان أطفال', 'تجميل أسنان'],
+      bio:'بتتعامل مع الأطفال بهدوء ومن غير خوف، وبتشرح للأهل كل خطوة. وبتعمل جلسات تبييض وتجميل للكبار.' }
   ];
+
+  var teamGrid = document.getElementById('teamGrid');
+  if (teamGrid) {
+    teamGrid.innerHTML = DEMO_DOCTORS.map(function(d){
+      var initial = (d.name.replace(/^د\.\s*/, '') || '؟').charAt(0);
+      return '<article class="team-card reveal">' +
+        '<div class="t-top"><span class="av">' + initial + '</span>' +
+          '<div><h3>' + d.name + '</h3><p class="spec">' + d.specialties.join(' · ') + '</p></div>' +
+        '</div>' +
+        '<p class="bio">' + d.bio + '</p>' +
+        '<button class="btn btn-primary" type="button" data-book-doc="' + d.name + '" data-book-spec="' + d.specialties[0] + '">احجز مع ' + d.name + '</button>' +
+      '</article>';
+    }).join('');
+  }
 
   /* ================= الربط بالداشبورد ✏️ =================
      سيبها فاضية = بيشتغل بالتخزين المحلي (للعرض على نفس الجهاز).
@@ -1058,6 +1100,19 @@
       });
       specSel.addEventListener('change', fillDoctors);
       fillDoctors();
+    }
+    if (teamGrid && specSel && docSel) {
+      teamGrid.addEventListener('click', function(e){
+        var btn = e.target.closest ? e.target.closest('[data-book-doc]') : null;
+        if (!btn) return;
+        specSel.value = btn.getAttribute('data-book-spec') || '';
+        fillDoctors();
+        docSel.value = btn.getAttribute('data-book-doc') || '';
+        var book = document.getElementById('book');
+        if (book) book.scrollIntoView({behavior:'smooth', block:'start'});
+        var nm = document.getElementById('bName');
+        if (nm) setTimeout(function(){ try { nm.focus({preventScroll:true}); } catch (err) { nm.focus(); } }, 550);
+      });
     }
 
     if (daySel && dateWrap) {
