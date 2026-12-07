@@ -375,6 +375,7 @@
   .faq details[open] summary{padding-bottom:6px}
   .faq .ans{font-size:13.5px;color:var(--muted);padding:0 0 16px;line-height:1.85}
   .faq .ans b{color:var(--ink-2);font-weight:800}
+  .faq .ans a{color:var(--brand);font-weight:800;text-decoration:underline;text-underline-offset:3px}
 
   /* ---------- فريق الأطباء ---------- */
   .team-grid{display:grid;gap:12px}
@@ -884,6 +885,39 @@
   </div>
 </section>
 
+<!-- ===================== الخصوصية والشروط ===================== -->
+<section class="sec" id="privacy" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">الخصوصية والشروط</span>
+      <h2>بياناتك وحقوقك قبل ما تحجز</h2>
+    </div>
+    <div class="faq reveal">
+      <details>
+        <summary>سياسة الخصوصية</summary>
+        <div class="ans">
+          لما تحجز من الصفحة دي بنسجّل: الاسم، رقم التليفون، الخدمة اللي عايزها، اليوم والميعاد اللي اخترتهم، وأي ملاحظات تكتبها.
+          البيانات دي بتتستخدم بس عشان نحجزلك ميعاد ونكلمك لتأكيده، ومش بتتباع ولا بتتشارك مع أي حد تاني.
+          لو عايز تعرف إيه البيانات المسجّلة عنك أو تطلب مسحها، كلمنا على <a data-wa-plain href="https://wa.me/201000000000">واتساب العيادة</a> أو على <a data-tel href="tel:+201000000000"><span data-phone-text>0100 000 0000</span></a> وهنمسحها.
+        </div>
+      </details>
+      <details>
+        <summary>تنويه طبي</summary>
+        <div class="ans">
+          الموقع ده للحجز والمعلومات العامة بس، ومش بديل عن الكشف والتقييم الطبي المباشر. الكلام عن الخدمات والأسعار هنا للتعريف العام، والتشخيص وخطة العلاج بيتحددوا في العيادة بعد الكشف.
+          في حالة طوارئ زي ألم شديد أو تورم أو نزيف أو إصابة في الفم، متستناش ميعاد: اتصل بالإسعاف أو روح أقرب مستشفى على طول.
+        </div>
+      </details>
+      <details>
+        <summary>سياسة الإلغاء والتعديل</summary>
+        <div class="ans">
+          تقدر تغيّر ميعادك أو تلغيه قبل الموعد بـ24 ساعة على الأقل عن طريق <a data-wa-plain href="https://wa.me/201000000000">واتساب العيادة</a>، وهنظبطلك أقرب ميعاد بديل.
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== الفوتر ===================== -->
 <footer class="foot">
   <div class="wrap">
@@ -914,6 +948,7 @@
         </ul>
       </div>
     </div>
+    <p style="font-size:12px;color:rgba(255,255,255,.62);margin-top:22px;font-weight:800">دي صفحة تجريبية ببيانات وهمية، مش عيادة حقيقية.</p>
     <p style="font-size:12px;color:rgba(255,255,255,.45);margin-top:22px">موقع تجريبي لعرض التصميم — الأسماء والأرقام والبيانات هنا وهمية.</p>
     <div class="copy">
       <span>© 2026 عيادة النور لطب الأسنان — جميع الحقوق محفوظة.</span>
@@ -996,6 +1031,12 @@
   document.querySelectorAll('[data-phone-text]').forEach(function(el){ el.textContent = pretty; });
   document.querySelectorAll('[data-wa]').forEach(function(a){
     a.href = 'https://wa.me/' + phone + (msg ? '?text=' + msg : '');
+    a.target = '_blank';
+    a.rel = 'noopener';
+  });
+  /* لينكات واتساب من غير رسالة جاهزة (زي سطور الخصوصية) */
+  document.querySelectorAll('[data-wa-plain]').forEach(function(a){
+    a.href = 'https://wa.me/' + phone;
     a.target = '_blank';
     a.rel = 'noopener';
   });
