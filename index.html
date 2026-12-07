@@ -391,6 +391,15 @@
   .field input.err,.field select.err{border-color:#C4453B;background:#FDF3F2}
   .book .btn{margin-top:18px;width:100%}
   .book .hint{font-size:11.5px;color:var(--muted);margin-top:10px;text-align:center;line-height:1.7}
+  .book-actions{display:flex;gap:9px;margin-top:18px}
+  .book .book-actions .btn{margin-top:0;width:auto;flex:1 1 0;min-width:0;padding:14px 10px;font-size:14.5px;white-space:nowrap;gap:8px}
+  .book .book-actions .btn svg{width:17px;height:17px}
+  .btn-wa2{background:#fff;color:#0E7A43;border:1.5px solid rgba(37,211,102,.55);box-shadow:none}
+  .btn-wa2:active{background:#F1FBF5}
+  @media (max-width:400px){
+    .book .book-actions .btn{padding:13px 6px;font-size:13px;gap:5px;letter-spacing:-.2px}
+    .book .book-actions .btn svg{width:15px;height:15px}
+  }
 
   /* ---------- شريط الموبايل الثابت ---------- */
   .mbar{display:none}
@@ -822,10 +831,13 @@
           <textarea id="bNote" placeholder="مثلًا: عندي وجع في الضرس الشمال من يومين"></textarea>
         </div>
       </div>
-      <button class="btn btn-wa" type="submit">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1s-.5-.1-.7.2-.7.9-.9 1.1-.4.2-.7.1a8.3 8.3 0 0 1-2.5-1.5 9.2 9.2 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6.3-.5v-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.2 14.2 0 0 0 5.5 4.8 12 12 0 0 0 1.9.7 4.5 4.5 0 0 0 2.1.1 3.4 3.4 0 0 0 2.2-1.6 2.7 2.7 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4zM12 21.5a9.4 9.4 0 0 1-4.8-1.3l-3.4.9.9-3.3A9.5 9.5 0 1 1 12 21.5z"/></svg>
-        ابعت الحجز على واتساب
-      </button>
+      <div class="book-actions">
+        <button class="btn btn-primary" type="submit" id="bBook">احجز</button>
+        <button class="btn btn-wa2" type="submit" id="bWa">
+<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1s-.5-.1-.7.2-.7.9-.9 1.1-.4.2-.7.1a8.3 8.3 0 0 1-2.5-1.5 9.2 9.2 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6.3-.5v-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.2 14.2 0 0 0 5.5 4.8 12 12 0 0 0 1.9.7 4.5 4.5 0 0 0 2.1.1 3.4 3.4 0 0 0 2.2-1.6 2.7 2.7 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4zM12 21.5a9.4 9.4 0 0 1-4.8-1.3l-3.4.9.9-3.3A9.5 9.5 0 1 1 12 21.5z"/></svg>
+          ابعت الحجز على واتساب
+        </button>
+      </div>
       <p class="hint" id="bMsg" role="status" aria-live="polite" hidden style="color:#C4453B;font-weight:700;font-size:13px"></p>
       <p class="hint">مفيش حاجة بتتبعت لوحدها — الرسالة بتفتح في واتساب وانت اللي بتدوس إرسال.</p>
     </form>
@@ -1006,6 +1018,10 @@
     }
 
     form.addEventListener('input', function(e){ e.target.classList.remove('err'); });
+    var submitIntent = 'wa';
+    var bBookEl = document.getElementById('bBook'), bWaEl = document.getElementById('bWa');
+    if (bBookEl) bBookEl.addEventListener('click', function(){ submitIntent = 'book'; });
+    if (bWaEl) bWaEl.addEventListener('click', function(){ submitIntent = 'wa'; });
     form.addEventListener('submit', function(e){
       e.preventDefault();
       var msgEl = document.getElementById('bMsg');
@@ -1038,16 +1054,19 @@
       if (note) lines.push('ملاحظات: ' + note);
       var wa = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n'));
 
-      var btn = form.querySelector('button[type=submit]');
-      btn.disabled = true;
-      var w = window.open(wa, '_blank');   /* بيتفتح فورًا عشان المتصفح ما يمنعوش */
+      var wantWa = (submitIntent !== 'book');
+      var btns = form.querySelectorAll('button[type=submit]');
+      function setBusy(v){ for (var i = 0; i < btns.length; i++) { btns[i].disabled = v; } }
+      setBusy(true);
+      var w = wantWa ? window.open(wa, '_blank') : null;   /* بيتفتح فورًا عشان المتصفح ما يمنعوش */
       saveBooking({id:'b' + Date.now().toString(36), name:name, phone:ph, service:svc, day_pref:day, pref_date:date, time_slot:slot, note:note, status:'new', created_at:new Date().toISOString()})
         .then(function(){
-          btn.disabled = false;
+          setBusy(false);
+          submitIntent = 'wa';
           msgEl.style.color = '#1E9E6A';
-          msgEl.textContent = 'اتسجّل طلبك عندنا ✓ كمّل الإرسال على واتساب عشان نأكدلك الميعاد.';
+          msgEl.textContent = wantWa ? 'اتسجّل طلبك عندنا ✓ كمّل الإرسال على واتساب عشان نأكدلك الميعاد.' : 'تم الحجز ✓ هنكلمك للتأكيد';
           msgEl.hidden = false;
-          if (!w) location.href = wa;
+          if (wantWa && !w) location.href = wa;
         });
     });
   }
