@@ -25,6 +25,8 @@
 <title>عيادة النور لطب الأسنان — الزقازيق</title>
 <meta name="description" content="عيادة النور لطب وتجميل الأسنان في الزقازيق: حشو وعلاج عصب، تقويم، تبييض، زراعة وتركيبات. احجز موعدك على واتساب.">
 <meta name="theme-color" content="#0B2B2E">
+<!-- ✏️ احذف السطر ده لما الموقع يبقى حقيقي (دلوقتي بيمنع جوجل يفهرس بيانات وهمية) -->
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -386,7 +388,7 @@
   .field select{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235A7476' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 12px center;background-size:16px;padding-left:36px}
   .field textarea{min-height:74px;resize:vertical}
   .field input:focus,.field select:focus,.field textarea:focus{outline:0;border-color:var(--brand);background:#fff}
-  .field input.err{border-color:#C4453B;background:#FDF3F2}
+  .field input.err,.field select.err{border-color:#C4453B;background:#FDF3F2}
   .book .btn{margin-top:18px;width:100%}
   .book .hint{font-size:11.5px;color:var(--muted);margin-top:10px;text-align:center;line-height:1.7}
 
@@ -663,7 +665,7 @@
           <iframe title="خريطة موقع العيادة في الزقازيق" loading="lazy"
             src="https://www.openstreetmap.org/export/embed.html?bbox=31.4820%2C30.5760%2C31.5220%2C30.6000&amp;layer=mapnik&amp;marker=30.5877%2C31.5020"></iframe>
         </div>
-        <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Zagazig%2C%20Egypt" target="_blank" rel="noopener">
+        <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=30.5877%2C31.5020" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M17 7H9m8 0v8"/></svg>
           افتح الخريطة على خرائط جوجل
         </a>
@@ -678,13 +680,6 @@
     <div class="sec-head reveal">
       <span class="eyebrow">آراء المرضى</span>
       <h2>كلامهم أهم من كلامنا</h2>
-    </div>
-    <div class="rev-top reveal">
-      <div class="score">4.9</div>
-      <div>
-        <div class="stars">★★★★★</div>
-        <small>من 128 تقييم على جوجل</small>
-      </div>
     </div>
     <div class="rev-grid">
       <div class="rev reveal">
@@ -831,6 +826,7 @@
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.8-.9-2.1-1s-.5-.1-.7.2-.7.9-.9 1.1-.4.2-.7.1a8.3 8.3 0 0 1-2.5-1.5 9.2 9.2 0 0 1-1.7-2.1c-.2-.3 0-.5.1-.6l.5-.6.3-.5v-.5l-1-2.3c-.2-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.2 14.2 0 0 0 5.5 4.8 12 12 0 0 0 1.9.7 4.5 4.5 0 0 0 2.1.1 3.4 3.4 0 0 0 2.2-1.6 2.7 2.7 0 0 0 .2-1.6c-.1-.2-.3-.3-.6-.4zM12 21.5a9.4 9.4 0 0 1-4.8-1.3l-3.4.9.9-3.3A9.5 9.5 0 1 1 12 21.5z"/></svg>
         ابعت الحجز على واتساب
       </button>
+      <p class="hint" id="bMsg" role="status" aria-live="polite" hidden style="color:#C4453B;font-weight:700;font-size:13px"></p>
       <p class="hint">مفيش حاجة بتتبعت لوحدها — الرسالة بتفتح في واتساب وانت اللي بتدوس إرسال.</p>
     </form>
   </div>
@@ -898,6 +894,25 @@
   var pretty = root.dataset.phonePretty || phone;
   var msg = encodeURIComponent(root.dataset.waText || '');
   var clinic = root.dataset.clinicName || '';
+
+  /* ================= الربط بالداشبورد ✏️ =================
+     سيبها فاضية = بيشتغل بالتخزين المحلي (للعرض على نفس الجهاز).
+     للربط الحقيقي: حط رابط ومفتاح anon بتوع Supabase (نفس القيم في الداشبورد).
+     اتفاق الربط (متغيّرهوش): جدول bookings بالأعمدة
+     name, phone, service, day_pref, pref_date, time_slot, note */
+  var BACKEND = { url:'', key:'' };
+  var INBOX = 'nour_clinic_inbox_v1';
+  function saveBooking(b){
+    if (!BACKEND.url) {
+      try { var l = JSON.parse(localStorage.getItem(INBOX) || '[]'); l.push(b); localStorage.setItem(INBOX, JSON.stringify(l)); } catch (e) {}
+      return Promise.resolve();
+    }
+    return fetch(BACKEND.url + '/rest/v1/bookings', {
+      method:'POST',
+      headers:{'Content-Type':'application/json', apikey:BACKEND.key, Authorization:'Bearer ' + BACKEND.key, Prefer:'return=minimal'},
+      body: JSON.stringify({name:b.name, phone:b.phone, service:b.service, day_pref:b.day_pref, pref_date:b.pref_date || null, time_slot:b.time_slot, note:b.note})
+    }).catch(function(){});
+  }
 
   document.querySelectorAll('[data-tel]').forEach(function(a){ a.href = 'tel:+' + phone; });
   document.querySelectorAll('[data-phone-text]').forEach(function(el){ el.textContent = pretty; });
@@ -979,6 +994,7 @@
     var daySel = document.getElementById('bDay');
     var dateWrap = document.getElementById('dateWrap');
     var nameEl = document.getElementById('bName');
+    var dEl0 = document.getElementById('bDate'); if (dEl0) dEl0.min = new Date().toISOString().slice(0,10);
 
     if (daySel && dateWrap) {
       daySel.addEventListener('change', function(){
@@ -989,25 +1005,50 @@
       nameEl.addEventListener('input', function(){ nameEl.classList.remove('err'); });
     }
 
+    form.addEventListener('input', function(e){ e.target.classList.remove('err'); });
     form.addEventListener('submit', function(e){
       e.preventDefault();
+      var msgEl = document.getElementById('bMsg');
+      function fail(el, text){ if (el) { el.classList.add('err'); el.focus(); } msgEl.style.color = '#C4453B'; msgEl.textContent = text; msgEl.hidden = false; }
+      msgEl.hidden = true;
       var name = (nameEl.value || '').trim();
-      if (!name) { nameEl.classList.add('err'); nameEl.focus(); return; }
+      if (!name) return fail(nameEl, 'اكتب اسمك الأول.');
+      var phEl = document.getElementById('bPhone');
+      var ph = (phEl.value || '').replace(/[\s-]/g, '');
+      if (ph && !/^(\+?20|0)?1[0125]\d{8}$/.test(ph)) return fail(phEl, 'رقم التليفون مش مظبوط، اكتبه كده: 01012345678');
+      var day = daySel.value, dateEl = document.getElementById('bDate'), date = '';
+      if (day === 'تاريخ محدد') {
+        date = dateEl.value;
+        if (!date) return fail(dateEl, 'اختار التاريخ.');
+        var d = new Date(date + 'T00:00:00'), t0 = new Date(); t0.setHours(0,0,0,0);
+        if (d < t0) return fail(dateEl, 'التاريخ ده عدّى، اختار تاريخ جاي.');
+        if (HOURS[d.getDay()] === null) return fail(dateEl, 'العيادة مقفولة في اليوم ده، اختار يوم تاني.');
+      } else if (day === 'النهاردة' && HOURS[nowCairo().dow] === null) {
+        return fail(daySel, 'العيادة مقفولة النهاردة، اختار يوم تاني.');
+      }
+      var svc = document.getElementById('bService').value;
+      var slot = document.getElementById('bTime').value;
+      var note = (document.getElementById('bNote').value || '').trim();
 
       var lines = ['السلام عليكم، عايز أحجز موعد' + (clinic ? ' في ' + clinic : '') + '.', 'الاسم: ' + name];
-      var svc = document.getElementById('bService').value;
       if (svc) lines.push('الخدمة: ' + svc);
-      var day = daySel ? daySel.value : '';
-      var dateEl = document.getElementById('bDate');
-      var date = (dateEl && !dateWrap.hidden) ? dateEl.value : '';
       lines.push('اليوم: ' + day + (date ? ' (' + date + ')' : ''));
-      lines.push('الوقت: ' + document.getElementById('bTime').value);
-      var ph = (document.getElementById('bPhone').value || '').trim();
+      lines.push('الوقت: ' + slot);
       if (ph) lines.push('تليفون: ' + ph);
-      var note = (document.getElementById('bNote').value || '').trim();
       if (note) lines.push('ملاحظات: ' + note);
+      var wa = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n'));
 
-      window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+      var btn = form.querySelector('button[type=submit]');
+      btn.disabled = true;
+      var w = window.open(wa, '_blank');   /* بيتفتح فورًا عشان المتصفح ما يمنعوش */
+      saveBooking({id:'b' + Date.now().toString(36), name:name, phone:ph, service:svc, day_pref:day, pref_date:date, time_slot:slot, note:note, status:'new', created_at:new Date().toISOString()})
+        .then(function(){
+          btn.disabled = false;
+          msgEl.style.color = '#1E9E6A';
+          msgEl.textContent = 'اتسجّل طلبك عندنا ✓ كمّل الإرسال على واتساب عشان نأكدلك الميعاد.';
+          msgEl.hidden = false;
+          if (!w) location.href = wa;
+        });
     });
   }
 
