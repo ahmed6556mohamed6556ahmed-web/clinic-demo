@@ -391,6 +391,7 @@
   .field input.err,.field select.err{border-color:#C4453B;background:#FDF3F2}
   .book .btn{margin-top:18px;width:100%}
   .book .hint{font-size:11.5px;color:var(--muted);margin-top:10px;text-align:center;line-height:1.7}
+  .book .field select:disabled{opacity:.55;cursor:not-allowed}
   .book-actions{display:flex;gap:9px;margin-top:18px}
   .book .book-actions .btn{margin-top:0;width:auto;flex:1 1 0;min-width:0;padding:14px 10px;font-size:14.5px;white-space:nowrap;gap:8px}
   .book .book-actions .btn svg{width:17px;height:17px}
@@ -782,6 +783,20 @@
       </div>
       <div class="row two">
         <div class="field">
+          <label for="bSpecialty">التخصص</label>
+          <select id="bSpecialty">
+            <option value="">اختار التخصص</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bDoctor">الطبيب</label>
+          <select id="bDoctor" disabled>
+            <option value="">اختار التخصص الأول</option>
+          </select>
+        </div>
+      </div>
+      <div class="row two">
+        <div class="field">
           <label for="bService">الخدمة</label>
           <select id="bService">
             <!-- ✏️ الخدمات في الفورم -->
@@ -907,11 +922,20 @@
   var msg = encodeURIComponent(root.dataset.waText || '');
   var clinic = root.dataset.clinicName || '';
 
+  /* ✏️ التخصصات والأطباء — بيانات تجريبية وهمية للديمو (مش أطباء حقيقيين) */
+  var SPECIALTIES = ['تقويم أسنان', 'أسنان أطفال', 'جراحة فم وأسنان', 'علاج جذور', 'تجميل أسنان'];
+  var DEMO_DOCTORS = [
+    { name:'د. سارة عبد المنعم', title:'أخصائي تقويم',        specialties:['تقويم أسنان', 'تجميل أسنان'] },
+    { name:'د. كريم الشاذلي',    title:'أخصائي علاج جذور',    specialties:['علاج جذور', 'جراحة فم وأسنان'] },
+    { name:'د. نهى عبد الحكيم',  title:'أخصائي أسنان أطفال',  specialties:['أسنان أطفال', 'تجميل أسنان'] }
+  ];
+
   /* ================= الربط بالداشبورد ✏️ =================
      سيبها فاضية = بيشتغل بالتخزين المحلي (للعرض على نفس الجهاز).
      للربط الحقيقي: حط رابط ومفتاح anon بتوع Supabase (نفس القيم في الداشبورد).
      اتفاق الربط (متغيّرهوش): جدول bookings بالأعمدة
      name, phone, service, day_pref, pref_date, time_slot, note */
+  /* + عمودين جداد في نفس الجدول: specialty, doctor */
   var BACKEND = { url:'https://nrkczqkutlsycruvgemb.supabase.co', key:'sb_publishable_RTKZ2qKVAWl4jJNTGmDkjA_cy3aTpZi' };
   var INBOX = 'nour_clinic_inbox_v1';
   function saveBooking(b){
@@ -922,7 +946,7 @@
     return fetch(BACKEND.url + '/rest/v1/bookings', {
       method:'POST',
       headers:{'Content-Type':'application/json', apikey:BACKEND.key, Authorization:'Bearer ' + BACKEND.key, Prefer:'return=minimal'},
-      body: JSON.stringify({name:b.name, phone:b.phone, service:b.service, day_pref:b.day_pref, pref_date:b.pref_date || null, time_slot:b.time_slot, note:b.note})
+      body: JSON.stringify({name:b.name, phone:b.phone, specialty:b.specialty, doctor:b.doctor, service:b.service, day_pref:b.day_pref, pref_date:b.pref_date || null, time_slot:b.time_slot, note:b.note})
     }).catch(function(){});
   }
 
@@ -1008,6 +1032,34 @@
     var nameEl = document.getElementById('bName');
     var dEl0 = document.getElementById('bDate'); if (dEl0) dEl0.min = new Date().toISOString().slice(0,10);
 
+    var specSel = document.getElementById('bSpecialty');
+    var docSel  = document.getElementById('bDoctor');
+    function fillDoctors(){
+      if (!specSel || !docSel) return;
+      var s = specSel.value;
+      docSel.innerHTML = '';
+      var first = document.createElement('option');
+      first.value = '';
+      first.textContent = s ? 'اختار الطبيب' : 'اختار التخصص الأول';
+      docSel.appendChild(first);
+      if (!s) { docSel.disabled = true; return; }
+      var list = DEMO_DOCTORS.filter(function(d){ return d.specialties.indexOf(s) >= 0; });
+      list.forEach(function(d){
+        var o = document.createElement('option');
+        o.value = d.name;
+        o.textContent = d.name + ' — ' + d.title;
+        docSel.appendChild(o);
+      });
+      docSel.disabled = list.length === 0;
+    }
+    if (specSel && docSel) {
+      SPECIALTIES.forEach(function(s){
+        var o = document.createElement('option'); o.value = s; o.textContent = s; specSel.appendChild(o);
+      });
+      specSel.addEventListener('change', fillDoctors);
+      fillDoctors();
+    }
+
     if (daySel && dateWrap) {
       daySel.addEventListener('change', function(){
         dateWrap.hidden = daySel.value !== 'تاريخ محدد';
@@ -1029,6 +1081,10 @@
       msgEl.hidden = true;
       var name = (nameEl.value || '').trim();
       if (!name) return fail(nameEl, 'اكتب اسمك الأول.');
+      var spec = specSel ? specSel.value : '';
+      if (!spec) return fail(specSel, 'اختار التخصص.');
+      var doc = docSel ? docSel.value : '';
+      if (!doc) return fail(docSel, 'اختار الطبيب.');
       var phEl = document.getElementById('bPhone');
       var ph = (phEl.value || '').replace(/[\s-]/g, '');
       if (ph && !/^(\+?20|0)?1[0125]\d{8}$/.test(ph)) return fail(phEl, 'رقم التليفون مش مظبوط، اكتبه كده: 01012345678');
@@ -1048,6 +1104,8 @@
 
       var lines = ['السلام عليكم، عايز أحجز موعد' + (clinic ? ' في ' + clinic : '') + '.', 'الاسم: ' + name];
       if (svc) lines.push('الخدمة: ' + svc);
+      if (spec) lines.push('التخصص: ' + spec);
+      if (doc) lines.push('الطبيب: ' + doc);
       lines.push('اليوم: ' + day + (date ? ' (' + date + ')' : ''));
       lines.push('الوقت: ' + slot);
       if (ph) lines.push('تليفون: ' + ph);
@@ -1059,7 +1117,7 @@
       function setBusy(v){ for (var i = 0; i < btns.length; i++) { btns[i].disabled = v; } }
       setBusy(true);
       var w = wantWa ? window.open(wa, '_blank') : null;   /* بيتفتح فورًا عشان المتصفح ما يمنعوش */
-      saveBooking({id:'b' + Date.now().toString(36), name:name, phone:ph, service:svc, day_pref:day, pref_date:date, time_slot:slot, note:note, status:'new', created_at:new Date().toISOString()})
+      saveBooking({id:'b' + Date.now().toString(36), name:name, phone:ph, specialty:spec, doctor:doc, service:svc, day_pref:day, pref_date:date, time_slot:slot, note:note, status:'new', created_at:new Date().toISOString()})
         .then(function(){
           setBusy(false);
           submitIntent = 'wa';
