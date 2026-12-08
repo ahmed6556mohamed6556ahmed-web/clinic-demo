@@ -903,7 +903,7 @@
           ابعت الحجز على واتساب
         </button>
       </div>
-      <div id="okBox" hidden></div>
+      <div id="okBox" class="okbox" hidden></div>
       <p class="hint" id="bMsg" role="status" aria-live="polite" hidden style="color:#C4453B;font-weight:700;font-size:13px"></p>
       <p class="hint">"احجز" بيسجل طلبك في الموقع على طول. "ابعت الحجز على واتساب" بيسجله ويفتحلك واتساب برسالة جاهزة، وانت اللي بتدوس إرسال.</p>
     </form>
@@ -1102,11 +1102,11 @@
       var initial = (d.name.replace(/^د\.\s*/, '') || '؟').charAt(0);
       return '<article class="team-card reveal">' +
         '<div class="t-top"><span class="av">' + initial + '</span>' +
-          '<div class="t-id"><h3>' + d.name + '</h3><p class="spec">' + d.title + ' · ' + d.specialties.join(' · ') + '</p></div>' +
+          '<div class="t-id"><h3>' + d.name + '</h3><p class="spec">' + d.specialties.join(' · ') + '</p></div>' +
         '</div>' +
         '<p class="bio">' + d.bio + '</p>' +
         '<div class="t-meta">' +
-          '<div class="t-row"><span>سعر الكشف</span><b>' + d.price + ' ج.م</b></div>' +
+          '<div class="t-row"><span>سعر الكشف</span><b>' + d.price + ' جنيه</b></div>' +
           '<div class="t-row"><span>أقرب معاد فاضي</span><b class="slot" id="slot-' + i + '">بيتحمّل…</b></div>' +
         '</div>' +
         '<button class="btn btn-primary" type="button" data-book-doc="' + d.name + '" data-book-spec="' + d.specialties[0] + '" data-book-idx="' + i + '">احجز الآن</button>' +
