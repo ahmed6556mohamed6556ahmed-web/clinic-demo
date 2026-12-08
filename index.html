@@ -388,6 +388,22 @@
   .team-card .spec{font-size:12px;font-weight:800;color:var(--brand);margin:3px 0 0;line-height:1.5}
   .team-card .bio{font-size:12.5px;color:var(--muted);line-height:1.8;margin:0}
   .team-card .btn{margin-top:auto;width:100%;padding:12px 12px;font-size:14px;border-radius:13px;box-shadow:none}
+  .team-card .t-id{min-width:0}
+  .team-card .av{width:56px;height:56px;border-radius:50%;font-size:22px;box-shadow:0 8px 18px rgba(14,124,134,.20)}
+  .t-meta{display:grid;gap:7px;background:#F7FAFA;border:1px solid rgba(11,43,46,.06);border-radius:14px;padding:11px 12px}
+  .t-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
+  .t-row b{color:var(--ink-2);font-weight:800;font-size:12.5px;text-align:left}
+  .t-row b.slot{color:var(--brand-dark);font-weight:800}
+  .okbox{margin-top:14px;border:1.5px solid rgba(30,158,106,.32);background:#F4FBF7;border-radius:16px;padding:14px}
+  .okbox .ok-h{font-size:13px;font-weight:900;color:#1E7A55;margin-bottom:10px}
+  .okbox .ok-code{display:flex;align-items:center;gap:10px;background:#fff;border:1px dashed rgba(30,158,106,.5);border-radius:12px;padding:10px 13px;margin-bottom:10px}
+  .okbox .ok-code span{font-size:11.5px;color:var(--muted);font-weight:700}
+  .okbox .ok-code b{font-family:ui-monospace,Menlo,monospace;font-size:19px;letter-spacing:1.5px;color:var(--brand-dark);margin-inline-start:auto}
+  .okbox .ok-rows{display:grid;gap:6px;font-size:12.5px}
+  .okbox .ok-rows div{display:flex;justify-content:space-between;gap:10px}
+  .okbox .ok-rows span{color:var(--muted)}
+  .okbox .ok-rows b{color:var(--ink-2);font-weight:800}
+  .okbox .ok-hint{margin-top:10px;font-size:11.5px;color:var(--muted);line-height:1.75}
 
   /* ---------- فورم الحجز ---------- */
   .book{background:#fff;border:1px solid var(--line);border-radius:24px;padding:20px 18px;box-shadow:var(--shadow)}
@@ -791,9 +807,9 @@
 <section class="sec" id="doctors" style="padding-top:0">
   <div class="wrap">
     <div class="sec-head reveal">
-      <span class="eyebrow">فريقنا</span>
+      <span class="eyebrow">أطباء العيادة</span>
       <h2>اختار الدكتور اللي يناسبك</h2>
-      <p>دوس "احجز مع" والتخصص والطبيب هيتعمروا في الفورم لوحدهم، وانت تكمل باقي البيانات.</p>
+      <p>كل طبيب وسعر كشفه وأقرب معاد فاضي عنده. دوس «احجز الآن» والطبيب والميعاد هيتعمروا في الفورم لوحدهم.</p>
     </div>
     <!-- الكروت بتتعمر من الكود من DEMO_DOCTORS (بيانات تجريبية) -->
     <div class="team-grid" id="teamGrid"></div>
@@ -887,6 +903,7 @@
           ابعت الحجز على واتساب
         </button>
       </div>
+      <div id="okBox" hidden></div>
       <p class="hint" id="bMsg" role="status" aria-live="polite" hidden style="color:#C4453B;font-weight:700;font-size:13px"></p>
       <p class="hint">"احجز" بيسجل طلبك في الموقع على طول. "ابعت الحجز على واتساب" بيسجله ويفتحلك واتساب برسالة جاهزة، وانت اللي بتدوس إرسال.</p>
     </form>
@@ -1064,27 +1081,71 @@
 
   /* ✏️ التخصصات والأطباء — بيانات تجريبية وهمية للديمو (مش أطباء حقيقيين) */
   var SPECIALTIES = ['تقويم أسنان', 'أسنان أطفال', 'جراحة فم وأسنان', 'علاج جذور', 'تجميل أسنان'];
+  /* ✏️ سعر الكشف — نفس سعر «كشف واستشارة» في اللوحة. تقدر تغيّره من هنا أو تحطه لكل طبيب لوحده */
+  var DOCTOR_PRICE = 100;
   var DEMO_DOCTORS = [
-    { name:'د. سارة عبد المنعم', title:'أخصائي تقويم', specialties:['تقويم أسنان', 'تجميل أسنان'],
+    { name:'د. سارة عبد المنعم', title:'أخصائي تقويم', price:DOCTOR_PRICE, specialties:['تقويم أسنان', 'تجميل أسنان'],
       bio:'خبرة 12 سنة في التقويم المعدني والشفاف للكبار والصغيرين، وبتفضل تمشي مع المريض خطوة بخطوة لحد ما يشوف النتيجة.' },
-    { name:'د. كريم الشاذلي', title:'أخصائي علاج جذور', specialties:['علاج جذور', 'جراحة فم وأسنان'],
+    { name:'د. كريم الشاذلي', title:'أخصائي علاج جذور', price:DOCTOR_PRICE, specialties:['علاج جذور', 'جراحة فم وأسنان'],
       bio:'بيمتابع علاج العصب بأجهزة قياس دقيقة، وخلع الضروس المدفونة وجراحات الفم الصغيرة.' },
-    { name:'د. نهى عبد الحكيم', title:'أخصائي أسنان أطفال', specialties:['أسنان أطفال', 'تجميل أسنان'],
+    { name:'د. نهى عبد الحكيم', title:'أخصائي أسنان أطفال', price:DOCTOR_PRICE, specialties:['أسنان أطفال', 'تجميل أسنان'],
       bio:'بتتعامل مع الأطفال بهدوء ومن غير خوف، وبتشرح للأهل كل خطوة. وبتعمل جلسات تبييض وتجميل للكبار.' }
   ];
+  /* المواعيد المتاحة: نفس تقسيم الفورم (3 فترات)، وال ends = آخر ساعة في كل فترة */
+  var SLOT_LABELS = ['صباحًا (10 – 12)', 'بعد الظهر (12 – 5)', 'مساءً (5 – 9)'];
+  var SLOT_ENDS = [12, 17, 21];
+  var SLOTS = {};   /* فهرس الطبيب -> { date, label } */
 
   var teamGrid = document.getElementById('teamGrid');
   if (teamGrid) {
-    teamGrid.innerHTML = DEMO_DOCTORS.map(function(d){
+    teamGrid.innerHTML = DEMO_DOCTORS.map(function(d, i){
       var initial = (d.name.replace(/^د\.\s*/, '') || '؟').charAt(0);
       return '<article class="team-card reveal">' +
         '<div class="t-top"><span class="av">' + initial + '</span>' +
-          '<div><h3>' + d.name + '</h3><p class="spec">' + d.specialties.join(' · ') + '</p></div>' +
+          '<div class="t-id"><h3>' + d.name + '</h3><p class="spec">' + d.title + ' · ' + d.specialties.join(' · ') + '</p></div>' +
         '</div>' +
         '<p class="bio">' + d.bio + '</p>' +
-        '<button class="btn btn-primary" type="button" data-book-doc="' + d.name + '" data-book-spec="' + d.specialties[0] + '">احجز مع ' + d.name + '</button>' +
+        '<div class="t-meta">' +
+          '<div class="t-row"><span>سعر الكشف</span><b>' + d.price + ' ج.م</b></div>' +
+          '<div class="t-row"><span>أقرب معاد فاضي</span><b class="slot" id="slot-' + i + '">بيتحمّل…</b></div>' +
+        '</div>' +
+        '<button class="btn btn-primary" type="button" data-book-doc="' + d.name + '" data-book-spec="' + d.specialties[0] + '" data-book-idx="' + i + '">احجز الآن</button>' +
       '</article>';
     }).join('');
+  }
+
+  /* أقرب معاد فاضي: بيتحسب من مواعيد العيادة ناقص الحجوزات اللي في الداتابيز */
+  function loadNextSlots(){
+    if (!teamGrid) return;
+    if (!BACKEND.url) {
+      DEMO_DOCTORS.forEach(function(d, i){ var el = document.getElementById('slot-' + i); if (el) el.textContent = 'اسأل على واتساب'; });
+      return;
+    }
+    fetch(BACKEND.url + '/rest/v1/rpc/doctors_next_slots', {
+      method:'POST',
+      headers:{'Content-Type':'application/json', apikey:BACKEND.key, Authorization:'Bearer ' + BACKEND.key},
+      body: JSON.stringify({ p_doctors: DEMO_DOCTORS.map(function(d){ return d.name; }), p_slots: SLOT_LABELS, p_ends: SLOT_ENDS, p_thu_max: 2 })
+    }).then(function(r){ if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function(rows){
+        var byDoc = {};
+        (rows || []).forEach(function(row){ byDoc[row.doctor] = row; });
+        DEMO_DOCTORS.forEach(function(d, i){
+          var el = document.getElementById('slot-' + i);
+          if (!el) return;
+          var row = byDoc[d.name];
+          if (row && row.slot_date) {
+            var dt = new Date(row.slot_date + 'T00:00:00');
+            SLOTS[i] = { date: row.slot_date, label: row.slot_label };
+            el.textContent = DAYS[dt.getDay()] + ' ' + dt.getDate() + '/' + (dt.getMonth() + 1) + ' · ' + row.slot_label;
+            el.style.color = '';
+          } else {
+            el.textContent = 'مفيش معاد قريب — كلمنا على واتساب';
+            el.style.color = 'var(--muted)';
+          }
+        });
+      }).catch(function(){
+        DEMO_DOCTORS.forEach(function(d, i){ var el = document.getElementById('slot-' + i); if (el) el.textContent = 'كلمنا على واتساب'; });
+      });
   }
 
   /* ================= الربط بالداشبورد ✏️ =================
@@ -1094,6 +1155,7 @@
      name, phone, service, day_pref, pref_date, time_slot, note */
   /* + عمودين جداد في نفس الجدول: specialty, doctor */
   var BACKEND = { url:'https://nrkczqkutlsycruvgemb.supabase.co', key:'sb_publishable_RTKZ2qKVAWl4jJNTGmDkjA_cy3aTpZi' };
+  loadNextSlots();   /* أقرب معاد فاضي — بعد ما عرفنا رابط الداتابيز */
   var INBOX = 'nour_clinic_inbox_v1';
   /* الحجز بقى بيمر على دالة create_booking في سوبابيز، وهي اللي بتولّد رقم الحجز
      وبترجّعه. الـ anon مالوش قراءة ولا تعديل على الجدول، بس الدوال دي. */
@@ -1236,6 +1298,12 @@
         specSel.value = btn.getAttribute('data-book-spec') || '';
         fillDoctors();
         docSel.value = btn.getAttribute('data-book-doc') || '';
+        var slotIdx = btn.getAttribute('data-book-idx'), pick = slotIdx != null ? SLOTS[slotIdx] : null;
+        if (pick) {
+          if (daySel) { daySel.value = 'تاريخ محدد'; if (dateWrap) dateWrap.hidden = false; }
+          var dEl = document.getElementById('bDate'); if (dEl) dEl.value = pick.date;
+          var tEl = document.getElementById('bTime'); if (tEl) tEl.value = pick.label;
+        }
         var book = document.getElementById('book');
         if (book) book.scrollIntoView({behavior:'smooth', block:'start'});
         var nm = document.getElementById('bName');
@@ -1260,6 +1328,7 @@
     form.addEventListener('submit', function(e){
       e.preventDefault();
       var msgEl = document.getElementById('bMsg');
+      var okBoxEl = document.getElementById('okBox'); if (okBoxEl) { okBoxEl.hidden = true; okBoxEl.innerHTML = ''; }
       function fail(el, text){ if (el) { el.classList.add('err'); el.focus(); } msgEl.style.color = '#C4453B'; msgEl.textContent = text; msgEl.hidden = false; }
       msgEl.hidden = true;
       var name = (nameEl.value || '').trim();
@@ -1308,9 +1377,24 @@
         .then(function(code){
           setBusy(false);
           submitIntent = 'wa';
-          msgEl.style.color = '#1E9E6A';
-          msgEl.textContent = (wantWa ? 'اتسجّل طلبك عندنا ✓ ' : 'تم الحجز ✓ ') + 'رقم حجزك: ' + code + ' — احتفظ بيه، وتقدر تغيّر ميعادك أو تلغي من قسم «متابعة حجزي» تحت.' + (wantWa ? ' كمّل الإرسال على واتساب عشان نأكدلك الميعاد.' : '');
-          msgEl.hidden = false;
+          var h = function(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); };
+          var dayTxt = date ? (function(){ var dd = new Date(date + 'T00:00:00'); return DAYS[dd.getDay()] + ' ' + dd.getDate() + '/' + (dd.getMonth() + 1); })() : day;
+          var ok = document.getElementById('okBox');
+          if (ok) {
+            ok.innerHTML = '<div class="ok-h">' + (wantWa ? 'اتسجّل طلبك ✓' : 'تم الحجز ✓') + '</div>' +
+              '<div class="ok-code"><span>رقم حجزك</span><b>' + h(code) + '</b></div>' +
+              '<div class="ok-rows">' +
+                '<div><span>الخدمة</span><b>' + h(svc) + '</b></div>' +
+                '<div><span>الطبيب</span><b>' + h(doc) + '</b></div>' +
+                '<div><span>اليوم</span><b>' + h(dayTxt) + '</b></div>' +
+                '<div><span>الوقت</span><b>' + h(slot) + '</b></div>' +
+              '</div>' +
+              '<p class="ok-hint">احتفظ بالرقم ده — تقدر تغيّر ميعادك أو تلغي من قسم «متابعة حجزي» تحت.' +
+              (wantWa ? ' وكمّل الإرسال على واتساب عشان نأكدلك الميعاد.' : '') + '</p>';
+            ok.hidden = false;
+            msgEl.hidden = true;
+            try { ok.scrollIntoView({behavior:'smooth', block:'center'}); } catch (e) {}
+          }
           var fc = document.getElementById('fCode'); if (fc) { fc.value = code; }
           var fp = document.getElementById('fPhone'); if (fp) { fp.value = ph; }
           if (wantWa && !w) location.href = wa;
