@@ -389,7 +389,8 @@
   .team-card .bio{font-size:12.5px;color:var(--muted);line-height:1.8;margin:0}
   .team-card .btn{margin-top:auto;width:100%;padding:12px 12px;font-size:14px;border-radius:13px;box-shadow:none}
   .team-card .t-id{min-width:0}
-  .team-card .av{width:56px;height:56px;border-radius:50%;font-size:22px;box-shadow:0 8px 18px rgba(14,124,134,.20)}
+  .team-card .av{width:56px;height:56px;border-radius:50%;font-size:22px;box-shadow:0 8px 18px rgba(14,124,134,.20);overflow:hidden}
+  .team-card .av img{width:100%;height:100%;object-fit:cover;display:block}
   .t-meta{display:grid;gap:7px;background:#F7FAFA;border:1px solid rgba(11,43,46,.06);border-radius:14px;padding:11px 12px}
   .t-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--muted)}
   .t-row b{color:var(--ink-2);font-weight:800;font-size:12.5px;text-align:left}
@@ -398,7 +399,7 @@
   .okbox .ok-h{font-size:13px;font-weight:900;color:#1E7A55;margin-bottom:10px}
   .okbox .ok-code{display:flex;align-items:center;gap:10px;background:#fff;border:1px dashed rgba(30,158,106,.5);border-radius:12px;padding:10px 13px;margin-bottom:10px}
   .okbox .ok-code span{font-size:11.5px;color:var(--muted);font-weight:700}
-  .okbox .ok-code b{font-family:ui-monospace,Menlo,monospace;font-size:19px;letter-spacing:1.5px;color:var(--brand-dark);margin-inline-start:auto}
+  .okbox .ok-code b{font-family:ui-monospace,Menlo,monospace;font-size:19px;letter-spacing:1.5px;color:var(--brand-dark);margin-inline-start:auto;direction:ltr;unicode-bidi:isolate}
   .okbox .ok-rows{display:grid;gap:6px;font-size:12.5px}
   .okbox .ok-rows div{display:flex;justify-content:space-between;gap:10px}
   .okbox .ok-rows span{color:var(--muted)}
@@ -1100,8 +1101,10 @@
   if (teamGrid) {
     teamGrid.innerHTML = DEMO_DOCTORS.map(function(d, i){
       var initial = (d.name.replace(/^د\.\s*/, '') || '؟').charAt(0);
+      /* ✏️ لو عندك صورة للطبيب حط رابطها في photo — لو مفيش، بيظهر أول حرف من اسمه */
+      var av = d.photo ? '<img src="' + d.photo + '" alt="' + d.name + '">' : initial;
       return '<article class="team-card reveal">' +
-        '<div class="t-top"><span class="av">' + initial + '</span>' +
+        '<div class="t-top"><span class="av">' + av + '</span>' +
           '<div class="t-id"><h3>' + d.name + '</h3><p class="spec">' + d.specialties.join(' · ') + '</p></div>' +
         '</div>' +
         '<p class="bio">' + d.bio + '</p>' +
